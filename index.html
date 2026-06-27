@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Myo Fusion Asiatique - Haute Cuisine Japonaise-Fusion</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF8F5',
+                        bamboo: '#EFE9DF',
+                        nori: '#2C3E2B',
+                        coral: '#E67E65',
+                        sumi: '#1C1C1C',
+                    },
+                    fontFamily: {
+                        heading: ['Cinzel', 'Playfair Display', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #1C1C1C;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF8F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #EFE9DF;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2C3E2B;
+        }
+        .japanese-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(44, 62, 43, 0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(44, 62, 43, 0.03) 1px, transparent 1px);
+        }
+        .card-elevate {
+            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s ease;
+        }
+        .card-elevate:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(44, 62, 43, 0.08);
+        }
+    </style>
+</head>
+
+<body class="japanese-grid">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        // Custom Animation & Motion Polyfill for Clean Structure
+        const AnimatePresence = ({ children }) => <React.Fragment>{children}</React.Fragment>;
+
+        // --- COMPLETE MENU DATASET ---
+        const menuData = [
+            // 1. STARTERS
+            { id: "start-1", name: "Nems Poulet", price: 50, category: "Starters", description: "Croustillants nems au poulet servis avec leur sauce d'accompagnement", isSpicy: false, isCrispy: true },
+            { id: "start-3", name: "Shake Popcorn", price: 69, category: "Starters", description: "Bouchées croustillantes de saumon tempura assaisonnées", isSpicy: false, isCrispy: true },
+            { id: "start-5", name: "Shrimps Cheese", price: 69, category: "Starters", description: "Feuilletés croustillants garnis de crevettes et fromage fondu", isSpicy: false, isCrispy: true },
+            { id: "start-8", name: "Dynamite Shrimps", price: 65, category: "Starters", description: "Crevettes croustillantes enrobées d'une sauce dynamite crémeuse et épicée", isSpicy: true, isCrispy: true },
+            { id: "start-13", name: "Gyoza Poulet", price: 55, category: "Starters", description: "Raviolis japonais traditionnels farcis au poulet et grillés", isSpicy: false, isCrispy: false },
+
+            // 2. SIDES
+            { id: "acc-1", name: "Édamame", price: 40, category: "Sides", description: "Fèves de soja cuites à la vapeur, parsemées de fleur de sel", isSpicy: false, isCrispy: false, isVegetarian: true },
+            { id: "acc-2", name: "Spicy Édamame", price: 45, category: "Sides", description: "Fèves de soja sautées dans une sauce chili piquante", isSpicy: true, isCrispy: false, isVegetarian: true },
+            { id: "acc-6", name: "Riz Cantonais", price: 45, category: "Sides", description: "Riz sauté wok traditionnel aux petits légumes de saison", isSpicy: false, isCrispy: false, isVegetarian: true },
+
+            // 3. ASIAN MAINS
+            { id: "cur-1", name: "Curry Thai (Poulet)", price: 75, category: "Asian Mains", description: "Brocoli, poivron rouge, lait de coco, champignons mixtes (Servi avec riz)", isSpicy: true, isCrispy: false },
+            { id: "bo-1", name: "Boeuf Oignon", price: 95, category: "Asian Mains", description: "Émincé de bœuf sauté aux oignons, carottes et champignons (Servi avec riz)", isSpicy: false, isCrispy: false },
+            { id: "siz-2", name: "Sizzling (Boeuf)", price: 95, category: "Asian Mains", description: "Bœuf fondant servi sur plaque chauffante, brocolis et champignons (Servi avec riz)", isSpicy: false, isCrispy: false },
+            { id: "sate-1", name: "Sate (Poulet)", price: 80, category: "Asian Mains", description: "Poulet sauté sauce sate parfumée aux cacahuètes (Servi avec riz)", isSpicy: false, isCrispy: false },
+
+            // 4. SPÉCIAUX MYO ROLL (4 pcs)
+            { id: "myo-1", name: "Ébi Roll", price: 59, category: "Specials 4pcs", description: "Saumon, avocat, cheese, ebi, mayo japonaise, oeufs de lompe, spicy mayo", isSpicy: true, isCrispy: false, isSeafood: true },
+            { id: "myo-2", name: "Sweet Roll", price: 59, category: "Specials 4pcs", description: "Saumon pané, avocat, mangue, oeuf de truite, sauce maracuja, mango sauce", isSpicy: false, isCrispy: true, isSeafood: true },
+            { id: "myo-3", name: "Spider Roll", price: 59, category: "Specials 4pcs", description: "Saumon pané, avocat, cheese, ciboulette, tartare unagi, sauce unagi, sesame", isSpicy: false, isCrispy: true, isSeafood: true },
+            { id: "myo-10", name: "Crown Saumon", price: 59, category: "Specials 4pcs", description: "Épinards panés, poireaux frits, sésame, tartare saumon spicy, kunafa", isSpicy: true, isCrispy: true, isSeafood: true },
+
+            // 5. FRY ROLL & GRATINÉ
+            { id: "grat-1", name: "Cheesy Fry (6pcs)", price: 89, category: "Fry & Gratiné", description: "Crevettes, avocat, chips mozzarella, cheddar fondant, spicy mayo, ciboulette", isSpicy: true, isCrispy: true, isSeafood: true },
+            { id: "fry-1", name: "Aromaki Fry Saumon (8pcs)", price: 69, category: "Fry & Gratiné", description: "Rouleau croustillant de saumon, avocat, surimi et cream cheese", isSpicy: false, isCrispy: true, isSeafood: true },
+
+            // 6. DESSERTS & DRINKS
+            { id: "des-3", name: "Fondant Matcha", price: 65, category: "Desserts & Drinks", description: "Cœur coulant au thé vert matcha bio, servi chaud avec sa glace vanille", isSpicy: false, isCrispy: false },
+            { id: "drink-1", name: "Jus Citron Gingembre", price: 39, category: "Desserts & Drinks", description: "Jus frais maison pressé à froid de citron jaune et gingembre tonique", isSpicy: false, isCrispy: false }
+        ];
+
+        // --- ICONS ---
+        const ShoppingBagIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+        );
+        const XIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+        );
+
+        // --- NAVBAR ---
+        const Navbar = ({ activePage, setActivePage, cartCount, onOpenCart, onOpenBooking }) => {
+            const [scrolled, setScrolled] = useState(false);
+            const [isOpen, setIsOpen] = useState(false);
+
+            useEffect(() => {
+                const handleScroll = () => setScrolled(window.scrollY > 20);
+                window.addEventListener("scroll", handleScroll);
+                return () => window.removeEventListener("scroll", handleScroll);
+            }, []);
+
+            const navItems = [
+                { id: "home", label: "Accueil" },
+                { id: "menu", label: "Menu" },
+                { id: "about", label: "À Propos" }
+            ];
+
+            return (
+                <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-cream/95 backdrop-blur-md shadow-sm py-4 border-b border-bamboo' : 'bg-transparent py-6'}`}>
+                    <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+                        <button onClick={() => { setActivePage('home'); window.scrollTo(0,0); }} className="flex items-center gap-2 text-left">
+                            <span className="text-xl font-bold font-heading text-nori tracking-widest uppercase">MYO <span className="text-coral">FUSION</span></span>
+                        </button>
+
+                        {/* Desktop Links */}
+                        <div className="hidden md:flex items-center gap-8">
+                            {navItems.map(item => (
+                                <button
+                                    key={item.id}
+                                    onClick={() => { setActivePage(item.id); window.scrollTo(0,0); }}
+                                    className={`text-xs font-semibold uppercase tracking-widest transition-colors duration-300 ${activePage === item.id ? 'text-coral' : 'text-nori hover:text-coral'}`}
+                                >
+                                    {item.label}
+                                </button>
+                            ))}
+                            <button
+                                onClick={onOpenBooking}
+                                className="px-5 py-2.5 bg-nori text-cream text-[11px] font-bold uppercase tracking-widest rounded-full hover:bg-coral transition-colors duration-300"
+                            >
+                                Réserver
+                            </button>
+                            <button onClick={onOpenCart} className="relative p-2 text-nori hover:text-coral transition-colors">
+                                <ShoppingBagIcon className="w-5 h-5" />
+                                {cartCount > 0 && (
+                                    <span className="absolute -top-1 -right-1 bg-coral text-cream text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                                        {cartCount}
+                                    </span>
+                                )}
+                            </button>
+                        </div>
+
+                        {/* Mobile controls */}
+                        <div className="flex md:hidden items-center gap-4">
+                            <button onClick={onOpenCart} className="relative p-2 text-nori hover:text-coral">
+                                <ShoppingBagIcon className="w-5 h-5" />
+                                {cartCount > 0 && (
+                                    <span className="absolute -top-1 -right-1 bg-coral text-cream text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                                        {cartCount}
+                                    </span>
+                                )}
+                            </button>
+                            <button onClick={() => setIsOpen(!isOpen)} className="text-nori p-1 focus:outline-none">
+                                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d={isOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Mobile menu dropdown */}
+                    {isOpen && (
+                        <div className="absolute top-full left-0 right-0 bg-cream border-b border-bamboo p-6 shadow-lg flex flex-col gap-4 md:hidden">
+                            {navItems.map(item => (
+                                <button
+                                    key={item.id}
+                                    onClick={() => { setActivePage(item.id); setIsOpen(false); window.scrollTo(0,0); }}
+                                    className={`text-left text-sm font-semibold uppercase tracking-widest py-2 border-b border-bamboo/40 ${activePage === item.id ? 'text-coral' : 'text-nori'}`}
+                                >
+                                    {item.label}
+                                </button>
+                            ))}
+                            <button
+                                onClick={() => { setIsOpen(false); onOpenBooking(); }}
+                                className="w-full py-3 bg-nori text-cream text-xs font-bold uppercase tracking-widest rounded-full text-center hover:bg-coral transition-colors"
+                            >
+                                Réserver une Table
+                            </button>
+                        </div>
+                    )}
+                </nav>
+            );
+        };
+
+        // --- PAGE A: HOME ---
+        const HomePage = ({ onOpenBooking, setActivePage, onAddToCart }) => {
+            const signatureDay = menuData.find(i => i.id === "myo-10");
+
+            return (
+                <div className="pt-24">
+                    {/* Cinematic Hero */}
+                    <section className="py-16 md:py-24 px-6 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                        <div className="text-left space-y-6">
+                            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-bamboo border border-nori/10 text-nori text-[10px] font-bold uppercase tracking-widest">
+                                <span className="w-1.5 h-1.5 rounded-full bg-coral animate-pulse"></span>
+                                Art Culinaire Japonais
+                            </div>
+                            <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold font-heading text-nori leading-none">
+                                L'harmonie du Goût, <br />
+                                <span className="text-coral italic font-normal">la Pureté du Geste</span>
+                            </h1>
+                            <p className="text-sm md:text-base text-sumi/75 max-w-lg leading-relaxed">
+                                Découvrez une fusion raffinée entre la rigueur traditionnelle du sushi japonais et la gourmandise moderne, au cœur de Marrakech.
+                            </p>
+                            <div className="flex flex-wrap gap-4 pt-4">
+                                <button
+                                    onClick={onOpenBooking}
+                                    className="px-8 py-3.5 bg-coral text-cream font-bold text-xs uppercase tracking-widest rounded-full hover:bg-nori transition-colors duration-300 shadow-[0_8px_20px_rgba(230,126,101,0.25)]"
+                                >
+                                    Réserver une Table
+                                </button>
+                                <button
+                                    onClick={() => { setActivePage('menu'); window.scrollTo(0,0); }}
+                                    className="px-8 py-3.5 border border-nori text-nori font-bold text-xs uppercase tracking-widest rounded-full hover:bg-nori hover:text-cream transition-all duration-300"
+                                >
+                                    Voir la Carte
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Bento Collage Visual */}
+                        <div className="grid grid-cols-12 gap-4 h-[350px] md:h-[450px]">
+                            <div className="col-span-8 h-full rounded-2xl overflow-hidden relative group">
+                                <img src="https://images.unsplash.com/photo-1611143669185-af224c5e3252?q=80&w=800&auto=format&fit=crop" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="Sushi Roll Signature" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-sumi/60 to-transparent"></div>
+                                <div className="absolute bottom-4 left-4 text-cream">
+                                    <span className="text-[10px] uppercase tracking-widest font-bold text-coral bg-cream/95 px-2.5 py-0.5 rounded-full">Specials</span>
+                                    <p className="text-sm font-heading mt-1">Sashimi Précision</p>
+                                </div>
+                            </div>
+                            <div className="col-span-4 grid grid-rows-2 gap-4 h-full">
+                                <div className="rounded-2xl overflow-hidden relative group">
+                                    <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?q=80&w=400&auto=format&fit=crop" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="Ingrédients frais" />
+                                </div>
+                                <div className="rounded-2xl overflow-hidden relative group">
+                                    <img src="https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?q=80&w=400&auto=format&fit=crop" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="Atmosphère" />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Bento Teaser Grid */}
+                    <section className="py-16 bg-bamboo/40 border-y border-bamboo px-6">
+                        <div className="max-w-7xl mx-auto">
+                            <h2 className="text-center text-xs font-bold text-nori uppercase tracking-[0.2em] mb-12">Le Salon d'Expérience</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                {/* Block 1: Chef's Signature */}
+                                {signatureDay && (
+                                    <div className="bg-cream border border-bamboo p-6 rounded-3xl flex flex-col justify-between hover:shadow-lg transition-shadow">
+                                        <div>
+                                            <span className="text-[10px] font-bold text-coral uppercase tracking-widest">Le Choix du Chef</span>
+                                            <h3 className="text-2xl font-bold font-heading text-nori mt-2 mb-3">{signatureDay.name}</h3>
+                                            <p className="text-xs text-sumi/70 leading-relaxed mb-4">{signatureDay.description}</p>
+                                            <span className="text-sm font-bold text-nori">{signatureDay.price} MAD</span>
+                                        </div>
+                                        <button
+                                            onClick={() => onAddToCart(signatureDay)}
+                                            className="w-full mt-6 py-2.5 bg-coral text-cream font-bold text-xs uppercase tracking-widest rounded-xl hover:bg-nori transition-colors"
+                                        >
+                                            Ajouter au Panier
+                                        </button>
+                                    </div>
+                                )}
+
+                                {/* Block 2: Opening Hours & Location */}
+                                <div className="bg-bamboo/70 border border-bamboo/90 p-6 rounded-3xl flex flex-col justify-between">
+                                    <div>
+                                        <span className="text-[10px] font-bold text-nori uppercase tracking-widest">Maison & Horaires</span>
+                                        <h3 className="text-2xl font-bold font-heading text-nori mt-2 mb-4">Guéliz, Marrakech</h3>
+                                        <div className="space-y-2 text-xs text-sumi/80 font-medium">
+                                            <p className="flex justify-between"><span>Lundi - Dimanche</span> <span className="text-nori">12h00 - Minuit</span></p>
+                                            <p className="flex justify-between"><span>Adresse</span> <span className="text-nori text-right">Rue Ibn el Benna</span></p>
+                                            <p className="flex justify-between"><span>Téléphone</span> <span className="text-nori">06 78 20 15 00</span></p>
+                                        </div>
+                                    </div>
+                                    <a
+                                        href="https://www.google.com/maps/place/Myo+fusion+asiatique/@31.6272835,-8.0168149,18z"
+                                        target="_blank" rel="noopener noreferrer"
+                                        className="w-full mt-6 py-2.5 bg-nori text-cream text-center font-bold text-xs uppercase tracking-widest rounded-xl hover:bg-coral transition-colors block"
+                                    >
+                                        Itinéraire Google Maps
+                                    </a>
+                                </div>
+
+                                {/* Block 3: Fast Pickup */}
+                                <div className="bg-cream border border-bamboo p-6 rounded-3xl flex flex-col justify-between hover:shadow-lg transition-shadow">
+                                    <div>
+                                        <span className="text-[10px] font-bold text-nori uppercase tracking-widest">Commande Express</span>
+                                        <h3 className="text-2xl font-bold font-heading text-nori mt-2 mb-3">À Emporter</h3>
+                                        <p className="text-xs text-sumi/70 leading-relaxed">
+                                            Commandez instantanément via WhatsApp et récupérez votre commande directement au comptoir en 20 minutes.
+                                        </p>
+                                    </div>
+                                    <button
+                                        onClick={() => { setActivePage('menu'); window.scrollTo(0,0); }}
+                                        className="w-full mt-6 py-3 border border-nori text-nori hover:bg-nori hover:text-cream transition-all font-bold text-xs uppercase tracking-widest rounded-xl"
+                                    >
+                                        Consulter la Carte
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            );
+        };
+
+        // --- PAGE B: MENU (Chapter Accordion & Finder) ---
+        const MenuPage = ({ onAddToCart }) => {
+            const [searchQuery, setSearchQuery] = useState("");
+            const [dietaryFilter, setDietaryFilter] = useState(null); // 'isVegetarian', 'isSeafood', 'isSpicy', 'isCrispy'
+            
+            // Map chapters to categories in data
+            const chapters = [
+                { id: "starters-sides", label: "Entrées & Accompagnements", categories: ["Starters", "Sides"], icon: "🍱" },
+                { id: "specials", label: "Spéciaux Myo Roll", categories: ["Specials 4pcs"], icon: "🍣" },
+                { id: "mains", label: "Plats Chauds & Fry", categories: ["Asian Mains", "Fry & Gratiné"], icon: "🔥" },
+                { id: "desserts", label: "Desserts & Boissons", categories: ["Desserts & Drinks"], icon: "🍵" }
+            ];
+
+            const [expandedChapters, setExpandedChapters] = useState({
+                "starters-sides": true,
+                "specials": true,
+                "mains": true,
+                "desserts": true
+            });
+
+            const toggleChapter = (id) => {
+                setExpandedChapters(prev => ({ ...prev, [id]: !prev[id] }));
+            };
+
+            const [visibleCounts, setVisibleCounts] = useState({
+                "starters-sides": 4,
+                "specials": 4,
+                "mains": 4,
+                "desserts": 4
+            });
+
+            const showMore = (chapterId, totalCount) => {
+                setVisibleCounts(prev => ({ ...prev, [chapterId]: totalCount }));
+            };
+
+            const filteredMenu = useMemo(() => {
+                return menuData.filter(item => {
+                    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                          item.description.toLowerCase().includes(searchQuery.toLowerCase());
+                    const matchesDiet = dietaryFilter ? item[dietaryFilter] === true : true;
+                    return matchesSearch && matchesDiet;
+                });
+            }, [searchQuery, dietaryFilter]);
+
+            // Group items into chapters for display
+            const chapterGroups = useMemo(() => {
+                return chapters.map(chap => {
+                    const items = filteredMenu.filter(item => chap.categories.includes(item.category));
+                    return { ...chap, items };
+                });
+            }, [filteredMenu]);
+
+            return (
+                <div className="pt-32 pb-20 px-6 max-w-5xl mx-auto">
+                    {/* Header */}
+                    <div className="text-center mb-12">
+                        <span className="text-xs font-bold text-coral uppercase tracking-widest">Notre Carte</span>
+                        <h2 className="text-4xl md:text-5xl font-bold font-heading text-nori mt-2">La Collection Gastronomique</h2>
+                    </div>
+
+                    {/* Chapter Carousel Tiles */}
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                        {chapters.map(chap => {
+                            const active = expandedChapters[chap.id];
+                            return (
+                                <button
+                                    key={chap.id}
+                                    onClick={() => {
+                                        toggleChapter(chap.id);
+                                        const el = document.getElementById(chap.id);
+                                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                    }}
+                                    className={`p-4 rounded-2xl border text-left transition-all duration-300 ${
+                                        active ? 'bg-nori border-nori text-cream shadow-md' : 'bg-bamboo/60 border-bamboo/90 text-nori hover:bg-bamboo'
+                                    }`}
+                                >
+                                    <span className="text-2xl block mb-2">{chap.icon}</span>
+                                    <span className="text-xs font-bold uppercase tracking-wider block leading-tight">{chap.label}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {/* Search & Dietary Filters */}
+                    <div className="bg-bamboo/40 border border-bamboo p-4 rounded-2xl mb-12 flex flex-col md:flex-row gap-4 items-center justify-between">
+                        <div className="relative w-full md:w-80">
+                            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-nori/40">
+                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            </span>
+                            <input
+                                type="text"
+                                placeholder="Rechercher un délice..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full bg-cream border border-bamboo rounded-xl py-2.5 pl-10 pr-4 text-sm text-nori placeholder-nori/45 focus:outline-none focus:border-coral transition-colors"
+                            />
+                        </div>
+
+                        {/* Dietary Filter Pills */}
+                        <div className="flex flex-wrap gap-2 w-full md:w-auto justify-end">
+                            {[
+                                { id: null, label: "Tout" },
+                                { id: "isVegetarian", label: "Végétarien 🌿" },
+                                { id: "isSeafood", label: "Poisson/Fruits de Mer 🐟" },
+                                { id: "isSpicy", label: "Épicé 🌶️" },
+                                { id: "isCrispy", label: "Croustillant 🍤" }
+                            ].map(pill => (
+                                <button
+                                    key={pill.id}
+                                    onClick={() => setDietaryFilter(pill.id)}
+                                    className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                                        dietaryFilter === pill.id ? 'bg-coral text-cream' : 'bg-cream text-nori border border-bamboo hover:bg-bamboo'
+                                    }`}
+                                >
+                                    {pill.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Accordion List */}
+                    <div className="space-y-6">
+                        {chapterGroups.map(chap => {
+                            if (chap.items.length === 0) return null;
+                            const isExpanded = expandedChapters[chap.id];
+                            const visibleItems = chap.items.slice(0, visibleCounts[chap.id] || 4);
+
+                            return (
+                                <div key={chap.id} id={chap.id} className="border border-bamboo rounded-3xl overflow-hidden bg-cream">
+                                    {/* Accordion header trigger */}
+                                    <button
+                                        onClick={() => toggleChapter(chap.id)}
+                                        className="w-full px-6 py-5 bg-bamboo/30 flex justify-between items-center text-left hover:bg-bamboo/50 transition-colors"
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-xl">{chap.icon}</span>
+                                            <h3 className="text-lg font-bold font-heading text-nori tracking-wide">{chap.label}</h3>
+                                        </div>
+                                        <svg className={`w-5 h-5 text-nori transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
+
+                                    {/* Accordion items panel */}
+                                    {isExpanded && (
+                                        <div className="p-6 space-y-4">
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                {visibleItems.map(item => (
+                                                    <div key={item.id} className="p-4 border border-bamboo/60 rounded-2xl flex flex-col justify-between card-elevate bg-cream relative overflow-hidden group">
+                                                        <div>
+                                                            <div className="flex justify-between items-start gap-4">
+                                                                <h4 className="font-heading font-bold text-base text-nori group-hover:text-coral transition-colors">{item.name}</h4>
+                                                                <div className="text-right shrink-0">
+                                                                    <span className="text-sm font-bold text-nori group-hover:text-coral transition-colors">{item.price} MAD</span>
+                                                                </div>
+                                                            </div>
+                                                            <p className="text-xs text-sumi/70 mt-2 font-normal leading-relaxed">{item.description}</p>
+                                                            <div className="flex gap-2 mt-3">
+                                                                {item.isVegetarian && <span className="text-[8px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded border border-emerald-100 uppercase tracking-widest">Veg</span>}
+                                                                {item.isSpicy && <span className="text-[8px] bg-rose-50 text-rose-700 font-bold px-2 py-0.5 rounded border border-rose-100 uppercase tracking-widest">Spicy</span>}
+                                                                {item.isCrispy && <span className="text-[8px] bg-amber-50 text-amber-700 font-bold px-2 py-0.5 rounded border border-amber-100 uppercase tracking-widest">Crispy</span>}
+                                                            </div>
+                                                        </div>
+                                                        <button
+                                                            onClick={() => onAddToCart(item)}
+                                                            className="w-full mt-4 py-2 border border-bamboo text-nori group-hover:border-coral group-hover:text-coral group-hover:bg-coral/5 rounded-xl font-bold text-xs uppercase tracking-widest transition-all duration-300"
+                                                        >
+                                                            Ajouter
+                                                        </button>
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            {/* Show more action */}
+                                            {chap.items.length > visibleItems.length && (
+                                                <div className="text-center pt-4">
+                                                    <button
+                                                        onClick={() => showMore(chap.id, chap.items.length)}
+                                                        className="px-6 py-2.5 bg-bamboo/50 hover:bg-bamboo text-nori text-[10px] font-bold uppercase tracking-widest rounded-full transition-colors"
+                                                    >
+                                                        Découvrir la suite ({chap.items.length - visibleItems.length} +)
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+
+                        {filteredMenu.length === 0 && (
+                            <div className="text-center py-20 bg-bamboo/20 border border-bamboo rounded-3xl">
+                                <span className="text-3xl block mb-2">🔍</span>
+                                <h3 className="text-lg font-bold text-nori">Aucun plat ne correspond</h3>
+                                <p className="text-xs text-sumi/60 mt-1">Essayez de modifier vos filtres ou de vider votre recherche.</p>
+                                <button onClick={() => { setSearchQuery(""); setDietaryFilter(null); }} className="mt-4 px-4 py-2 bg-nori text-cream text-[10px] font-bold uppercase tracking-widest rounded-full">
+                                    Réinitialiser
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // --- PAGE C: ABOUT ---
+        const AboutPage = () => {
+            return (
+                <div className="pt-32 pb-20 px-6 max-w-5xl mx-auto">
+                    {/* Header */}
+                    <div className="text-center mb-16">
+                        <span className="text-xs font-bold text-coral uppercase tracking-widest">Notre Identité</span>
+                        <h2 className="text-4xl md:text-5xl font-bold font-heading text-nori mt-2">L'Art, la Volonté, le Geste</h2>
+                    </div>
+
+                    {/* Dual Column History */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20 items-center">
+                        <div className="space-y-6">
+                            <span className="text-xs font-bold text-coral uppercase tracking-widest">Notre Histoire</span>
+                            <h3 className="text-2xl md:text-3xl font-bold font-heading text-nori">L'Harmonie Intemporelle</h3>
+                            <div className="space-y-4 text-sm text-sumi/75 leading-relaxed">
+                                <p>Fondé à Guéliz, Marrakech, Myo Fusion Asiatique est le fruit d’un rêve d'alliance gastronomique : célébrer la finesse brute japonaise avec la modernité méditerranéenne.</p>
+                                <p>Nos matières premières sont rigoureusement sélectionnées. Nous œuvrons pour un sourcing éthique et responsable de nos saumons sauvages et aromates de producteurs locaux.</p>
+                                <p>Dans notre atelier ouvert, chaque roll, coupe de sashimi, et création chaude est façonnée à la commande par nos artisans, alliant justesse esthétique et vérité des goûts.</p>
+                            </div>
+                        </div>
+                        <div className="bg-bamboo/70 p-6 rounded-3xl border border-bamboo/90 relative overflow-hidden flex flex-col justify-end min-h-[300px]">
+                            <div className="absolute inset-0 z-0">
+                                <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?q=80&w=800&auto=format&fit=crop" className="w-full h-full object-cover opacity-20 filter grayscale" alt="Chef technique" />
+                            </div>
+                            <div className="relative z-10 space-y-2">
+                                <span className="text-xs font-bold text-coral uppercase tracking-widest">Philosophie Culinaire</span>
+                                <h4 className="text-xl font-bold font-heading text-nori">« Un bon geste rend le poisson meilleur. La rigueur fait l’harmonie. »</h4>
+                                <p className="text-xs text-sumi/65">— Le Chef Exécutif</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Three Pillars */}
+                    <div className="mb-20">
+                        <h3 className="text-center text-xl font-bold font-heading text-nori mb-12">Nos Trois Piliers</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            {[
+                                { title: "L'Origine", text: "Approvisionnement exclusif en saumon de qualité supérieure et herbes maraîchères de la région de Marrakech pour une fraîcheur brute absolue." },
+                                { title: "La Précision", text: "Tranches millimétrées de sashimis ajustées selon la fibre du poisson pour libérer l'Umami naturel et sublimer les textures." },
+                                { title: "L'Innovation", text: "Fusions audacieuses avec des notes contemporaines telles que l'unagi caramélisé, la truffe et les brisures de kunafa croustillante." }
+                            ].map((pillar, idx) => (
+                                <div key={idx} className="bg-cream border border-bamboo p-6 rounded-3xl flex flex-col justify-between">
+                                    <div className="space-y-4">
+                                        <span className="text-2xl text-coral font-bold font-heading">0{idx + 1}</span>
+                                        <h4 className="text-lg font-bold font-heading text-nori">{pillar.title}</h4>
+                                        <p className="text-xs text-sumi/75 leading-relaxed">{pillar.text}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- BOOKING MODAL ---
+        const BookingModal = ({ isOpen, onClose }) => {
+            const [formData, setFormData] = useState({
+                name: "",
+                phone: "",
+                guests: "2",
+                date: "",
+                time: "20:00"
+            });
+            const [submitted, setSubmitted] = useState(false);
+
+            if (!isOpen) return null;
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                const text = `Bonjour Myo Fusion Asiatique, je souhaite réserver une table :\n\n• Nom : ${formData.name}\n• Téléphone : ${formData.phone}\n• Convives : ${formData.guests} personnes\n• Date : ${formData.date}\n• Heure : ${formData.time}`;
+                window.open(`https://wa.me/212678201500?text=${encodeURIComponent(text)}`, "_blank");
+                setSubmitted(true);
+                setTimeout(() => {
+                    setSubmitted(false);
+                    onClose();
+                }, 3000);
+            };
+
+            return (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sumi/60 backdrop-blur-sm">
+                    <div className="bg-cream rounded-3xl border border-bamboo max-w-md w-full p-6 relative shadow-2xl">
+                        <button onClick={onClose} className="absolute top-4 right-4 text-nori hover:text-coral transition-colors">
+                            <XIcon className="w-5 h-5" />
+                        </button>
+                        
+                        {!submitted ? (
+                            <form onSubmit={handleSubmit} className="space-y-4">
+                                <div className="text-center mb-4">
+                                    <h3 className="text-2xl font-bold font-heading text-nori">Réserver une Table</h3>
+                                    <p className="text-xs text-sumi/60 mt-1">Confirmation instantanée de votre table via WhatsApp</p>
+                                </div>
+
+                                <div className="space-y-1">
+                                    <label className="text-[10px] font-bold text-nori uppercase tracking-wider block">Nom Complet</label>
+                                    <input
+                                        type="text" required
+                                        value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
+                                        className="w-full bg-cream border border-bamboo rounded-xl px-3 py-2.5 text-sm text-nori focus:outline-none focus:border-coral"
+                                        placeholder="Votre nom"
+                                    />
+                                </div>
+
+                                <div className="space-y-1">
+                                    <label className="text-[10px] font-bold text-nori uppercase tracking-wider block">Numéro de Téléphone</label>
+                                    <input
+                                        type="tel" required
+                                        value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})}
+                                        className="w-full bg-cream border border-bamboo rounded-xl px-3 py-2.5 text-sm text-nori focus:outline-none focus:border-coral"
+                                        placeholder="Ex: 06 78 20 15 00"
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-3 gap-2">
+                                    <div className="space-y-1 col-span-1">
+                                        <label className="text-[10px] font-bold text-nori uppercase tracking-wider block">Convives</label>
+                                        <select
+                                            value={formData.guests} onChange={e => setFormData({...formData, guests: e.target.value})}
+                                            className="w-full bg-cream border border-bamboo rounded-xl px-2 py-2.5 text-sm text-nori focus:outline-none focus:border-coral"
+                                        >
+                                            {[1,2,3,4,5,6,7,8].map(n => <option key={n} value={n}>{n} Pers</option>)}
+                                        </select>
+                                    </div>
+                                    <div className="space-y-1 col-span-2">
+                                        <label className="text-[10px] font-bold text-nori uppercase tracking-wider block">Date</label>
+                                        <input
+                                            type="date" required
+                                            value={formData.date} onChange={e => setFormData({...formData, date: e.target.value})}
+                                            className="w-full bg-cream border border-bamboo rounded-xl px-3 py-2 text-sm text-nori focus:outline-none focus:border-coral"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-1">
+                                    <label className="text-[10px] font-bold text-nori uppercase tracking-wider block">Heure de Réservation</label>
+                                    <input
+                                        type="time" required
+                                        value={formData.time} onChange={e => setFormData({...formData, time: e.target.value})}
+                                        className="w-full bg-cream border border-bamboo rounded-xl px-3 py-2 text-sm text-nori focus:outline-none focus:border-coral"
+                                    />
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    className="w-full py-3 bg-coral text-cream font-bold text-xs uppercase tracking-widest rounded-xl hover:bg-nori transition-colors pt-4 shadow-md"
+                                >
+                                    Valider sur WhatsApp
+                                </button>
+                            </form>
+                        ) : (
+                            <div className="text-center py-10 space-y-3">
+                                <span className="text-4xl">🎉</span>
+                                <h3 className="text-xl font-bold text-nori">Demande Envoyée</h3>
+                                <p className="text-xs text-sumi/70">Nous ouvrons votre WhatsApp pour confirmer votre réservation.</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // --- CART DRAWER ---
+        const CartDrawer = ({ isOpen, onClose, cart, onUpdateQty, onCheckout, total }) => {
+            if (!isOpen) return null;
+
+            return (
+                <div className="fixed inset-0 z-50 flex justify-end bg-sumi/60 backdrop-blur-sm">
+                    <div className="bg-cream border-l border-bamboo w-full max-w-md h-full flex flex-col justify-between shadow-2xl relative">
+                        {/* Header */}
+                        <div className="p-6 border-b border-bamboo flex justify-between items-center">
+                            <div className="flex items-center gap-2">
+                                <ShoppingBagIcon className="w-5 h-5 text-nori" />
+                                <h3 className="text-lg font-bold font-heading text-nori">Votre Panier</h3>
+                            </div>
+                            <button onClick={onClose} className="text-nori hover:text-coral transition-colors">
+                                <XIcon className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        {/* Items list */}
+                        <div className="flex-grow overflow-y-auto p-6 space-y-4">
+                            {cart.length === 0 ? (
+                                <div className="text-center py-20 text-sumi/50">
+                                    <span className="text-4xl block mb-2">🛒</span>
+                                    <p className="text-sm font-medium">Votre panier est vide</p>
+                                </div>
+                            ) : (
+                                cart.map(item => (
+                                    <div key={item.id} className="p-4 border border-bamboo/60 rounded-2xl flex justify-between items-center bg-bamboo/20">
+                                        <div className="space-y-1">
+                                            <h4 className="text-xs font-bold text-nori leading-snug">{item.name}</h4>
+                                            <p className="text-[10px] text-sumi/60">{item.price} MAD</p>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <button onClick={() => onUpdateQty(item.id, -1)} className="w-6 h-6 border border-bamboo rounded-full flex items-center justify-center text-xs font-bold text-nori hover:bg-bamboo">-</button>
+                                            <span className="text-xs font-bold text-nori">{item.quantity}</span>
+                                            <button onClick={() => onUpdateQty(item.id, 1)} className="w-6 h-6 border border-bamboo rounded-full flex items-center justify-center text-xs font-bold text-nori hover:bg-bamboo">+</button>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+
+                        {/* Footer Summary */}
+                        {cart.length > 0 && (
+                            <div className="p-6 border-t border-bamboo bg-bamboo/10 space-y-4">
+                                <div className="flex justify-between items-center text-sm font-bold text-nori">
+                                    <span>Total de la commande</span>
+                                    <span className="text-coral">{total} MAD</span>
+                                </div>
+                                <button
+                                    onClick={onCheckout}
+                                    className="w-full py-3.5 bg-coral text-cream font-bold text-xs uppercase tracking-widest rounded-xl hover:bg-nori transition-colors shadow-md"
+                                >
+                                    Passer Commande via WhatsApp
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // --- FOOTER & FLOATING WHATSAPP BUTTON ---
+        const Footer = () => (
+            <footer className="bg-nori py-12 px-6 text-center text-cream/70 border-t border-bamboo/10">
+                <div className="max-w-7xl mx-auto space-y-6">
+                    <h3 className="text-xl font-bold font-heading text-cream tracking-widest uppercase">MYO FUSION ASIATIQUE</h3>
+                    <p className="text-xs max-w-md mx-auto leading-relaxed">
+                        L'harmonie du geste et la vérité du produit dans un cadre épuré au cœur du quartier Guéliz, Marrakech.
+                    </p>
+                    <div className="text-[10px] uppercase tracking-wider text-cream/50 space-y-1">
+                        <p>© 2026 Myo Fusion Asiatique. Tous droits réservés.</p>
+                        <p>Marrakech, Maroc - Tel: 06 78 20 15 00</p>
+                    </div>
+                </div>
+            </footer>
+        );
+
+        const WhatsAppFAB = () => (
+            <a
+                href="https://wa.me/212678201500"
+                target="_blank" rel="noopener noreferrer"
+                className="fixed bottom-6 right-6 z-40 bg-[#25D366] text-cream w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:scale-105 transition-transform"
+                title="Commander en direct sur WhatsApp"
+            >
+                <svg className="w-7 h-7 fill-current" viewBox="0 0 24 24">
+                    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.25 8.477 3.517 2.266 2.268 3.513 5.28 3.51 8.482-.006 6.657-5.34 11.997-11.953 11.997-2.005-.002-3.973-.502-5.727-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.42 9.864-9.852.002-2.631-1.019-5.105-2.876-6.964C16.597 1.93 14.132.91 11.5.908c-5.442 0-9.87 4.422-9.873 9.85 0 1.713.456 3.385 1.32 4.892L1.87 20.36l4.777-1.206z"/>
+                </svg>
+            </a>
+        );
+
+        // --- APP CONTROLLER ---
+        const App = () => {
+            const [activePage, setActivePage] = useState("home");
+            const [cart, setCart] = useState([]);
+            const [isCartOpen, setIsCartOpen] = useState(false);
+
+            const handleAddToCart = (item) => {
+                setCart(prev => {
+                    const existing = prev.find(i => i.id === item.id);
+                    if (existing) {
+                        return prev.map(i => i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i);
+                    }
+                    return [...prev, { ...item, quantity: 1 }];
+                });
+                setIsCartOpen(true);
+            };
+
+            const handleUpdateQty = (id, delta) => {
+                setCart(prev => prev.map(item => {
+                    if (item.id === id) {
+                        return { ...item, quantity: Math.max(0, item.quantity + delta) };
+                    }
+                    return item;
+                }).filter(item => item.quantity > 0));
+            };
+
+            const cartTotal = useMemo(() => {
+                return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            }, [cart]);
+
+            const cartCount = useMemo(() => {
+                return cart.reduce((sum, item) => sum + item.quantity, 0);
+            }, [cart]);
+
+            const handleCheckout = () => {
+                if (cart.length === 0) return;
+                const itemsStr = cart.map(item => `• ${item.name} (${item.quantity}x) : ${item.price * item.quantity} MAD`).join('\n');
+                const text = `Bonjour Myo Fusion Asiatique, je souhaite commander en direct :\n\n${itemsStr}\n\n*Total de la commande : ${cartTotal} MAD*`;
+                window.open(`https://wa.me/212678201500?text=${encodeURIComponent(text)}`, "_blank");
+            };
+
+            const handleOpenBooking = () => {
+                window.open("https://wa.me/212678201500?text=Bonjour%20Myo%20Fusion%20Asiatique%2C%20je%20souhaite%20r%C3%A9server%20une%20table%20s'il%20vous%20pla%C3%AEt.", "_blank");
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col justify-between">
+                    <Navbar
+                        activePage={activePage}
+                        setActivePage={setActivePage}
+                        cartCount={cartCount}
+                        onOpenCart={() => setIsCartOpen(true)}
+                        onOpenBooking={handleOpenBooking}
+                    />
+
+                    <main className="flex-grow">
+                        {activePage === "home" && (
+                            <HomePage
+                                onOpenBooking={handleOpenBooking}
+                                setActivePage={setActivePage}
+                                onAddToCart={handleAddToCart}
+                            />
+                        )}
+                        {activePage === "menu" && (
+                            <MenuPage
+                                onAddToCart={handleAddToCart}
+                            />
+                        )}
+                        {activePage === "about" && (
+                            <AboutPage />
+                        )}
+                    </main>
+
+                    <Footer />
+                    
+                    <WhatsAppFAB />
+
+                    <CartDrawer
+                        isOpen={isCartOpen}
+                        onClose={() => setIsCartOpen(false)}
+                        cart={cart}
+                        onUpdateQty={handleUpdateQty}
+                        onCheckout={handleCheckout}
+                        total={cartTotal}
+                    />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
